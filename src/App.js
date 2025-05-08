@@ -47,7 +47,7 @@ export default function QRCheckerApp() {
       try {
         await scanner.start(
           { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 250, height: 250 } },
+          { fps: 10, qrbox: { width: 400, height: 400 } },
           (decodedText) => handleScanResult(decodedText),
           (errorMessage) => console.warn("QR Code no match:", errorMessage)
         );
@@ -59,38 +59,21 @@ export default function QRCheckerApp() {
 
   const stopScanner = async () => {
     const scanner = html5QrCodeRef.current;
-    if (scanner) {
-      if (scanner._isScanning) {
-        try {
-          await scanner.stop();
-        } catch (err) {
-          console.error("Stop failed:", err);
-        }
-      }
+    if (scanner && scanner._isScanning) {
       try {
-        await scanner.clear();
+        await scanner.stop();
       } catch (err) {
-        console.error("Clear failed:", err);
+        console.error("Stop failed:", err);
       }
     }
   };
 
-  const resetScanner = async () => {
+  const resetScanner = () => {
     scanHandledRef.current = false;
     hasPlayedSoundRef.current = false;
     setShowResult(false);
     setScannedCode(null);
     setIsAllowed(null);
-
-    await stopScanner();
-
-    const containerId = "qr-reader-container";
-    const html5QrCode = new Html5Qrcode(containerId);
-    html5QrCodeRef.current = html5QrCode;
-
-    setTimeout(() => {
-      startScanner();
-    }, 300);
   };
 
   useEffect(() => {
@@ -109,14 +92,15 @@ export default function QRCheckerApp() {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: '100vh',
+    height: '100vh',
+    width: '100vw',
     backgroundColor: '#f3f4f6',
     padding: '1rem'
   };
 
   const readerContainerStyle = {
     width: '100%',
-    maxWidth: '320px',
+    height: '100vh',
     marginBottom: '1.5rem',
     borderRadius: '8px',
     overflow: 'hidden',
