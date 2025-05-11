@@ -105,7 +105,7 @@ export default function QRCheckerApp() {
     borderRadius: '8px',
     overflow: 'hidden',
     boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-    backgroundColor: '#000',
+    backgroundColor: 'transparent',
     display: showResult ? 'none' : 'block'
   };
 
@@ -141,8 +141,6 @@ export default function QRCheckerApp() {
 
   return (
     <div style={containerStyle}>
-      <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '1rem' }}>QR Ticket Checker</h1>
-
       <div style={readerContainerStyle}>
         <div id="qr-reader-container" style={{ width: "100%" }}></div>
       </div>
