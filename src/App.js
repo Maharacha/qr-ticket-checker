@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { CheckCircle, XCircle } from "lucide-react";
+import { CheckCircle, XCircle, Camera } from "lucide-react";
 import { Html5Qrcode } from "html5-qrcode";
 
 const allowedQRCodes = {
@@ -36,7 +36,7 @@ export default function QRCheckerApp() {
       if (sound && sound.play) {
         sound.play().catch((err) => console.warn("Sound playback interrupted:", err));
       }
-      console.log(allowed ? "Access granted" : "Access denied");
+  
       hasPlayedSoundRef.current = true;
     }
   };
@@ -121,24 +121,6 @@ export default function QRCheckerApp() {
     marginBottom: '1rem'
   });
 
-  const resultTextStyle = (allowed) => ({
-    fontSize: '1.25rem',
-    fontWeight: '600',
-    marginTop: '0.5rem',
-    color: allowed ? '#065f46' : '#991b1b'
-  });
-
-  const buttonStyle = {
-    padding: '0.5rem 1rem',
-    fontSize: '1rem',
-    fontWeight: 'bold',
-    borderRadius: '8px',
-    backgroundColor: '#3b82f6',
-    color: 'white',
-    border: 'none',
-    cursor: 'pointer'
-  };
-
   return (
     <div style={containerStyle}>
       <div style={readerContainerStyle}>
@@ -149,15 +131,13 @@ export default function QRCheckerApp() {
         <>
           <div style={resultContainerStyle(isAllowed)}>
             {isAllowed ? (
-              <CheckCircle size={120} color="#10b981" />
+              <CheckCircle size={150} color="#10b981" />
             ) : (
-              <XCircle size={120} color="#ef4444" />
+              <XCircle size={150} color="#ef4444" />
             )}
-            <p style={resultTextStyle(isAllowed)}>
-              {isAllowed ? "Entrance Allowed" : "No Entrance"}
-            </p>
+
           </div>
-          <button style={buttonStyle} onClick={resetScanner}>Rescan</button>
+          <Camera size={34} color="#3b82f6" style={{ cursor: 'pointer' }} onClick={resetScanner} />
         </>
       )}
     </div>
