@@ -23,7 +23,7 @@ export default function QRCheckerApp() {
   const hasPlayedSoundRef = useRef(false);
   const scanHandledRef = useRef(false);
 
-  const handleScanResult = (decodedText) => {
+  const handleScanResult = async (decodedText) => {
     if (scanHandledRef.current) return;
     scanHandledRef.current = true;
     console.log("Scanned QR Code:", decodedText);
@@ -31,6 +31,7 @@ export default function QRCheckerApp() {
     setScannedCode(decodedText);
     setIsAllowed(allowed);
     setShowResult(true);
+    await stopScanner(); // Stop the scanner when showing the result
     if (!hasPlayedSoundRef.current) {
       const sound = allowed ? successSound : errorSound;
       if (sound && sound.play) {
@@ -68,12 +69,13 @@ export default function QRCheckerApp() {
     }
   };
 
-  const resetScanner = () => {
+  const resetScanner = async () => {
     scanHandledRef.current = false;
     hasPlayedSoundRef.current = false;
     setShowResult(false);
     setScannedCode(null);
     setIsAllowed(null);
+    startScanner(); // Start the scanner again when clicking the camera button
   };
 
   useEffect(() => {
