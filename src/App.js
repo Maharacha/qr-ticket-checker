@@ -65,7 +65,9 @@ export default function QRCheckerApp() {
   const resetScanner = async () => {
     setShowResult(false);
     setIsAllowed(null);
-    startScanner(); // Start the scanner again when clicking the camera button
+    // Small delay to allow the state to update before restarting the scanner
+    await new Promise(resolve => setTimeout(resolve, 100));
+    await startScanner(); // Start the scanner again when clicking the camera button
   };
 
   useEffect(() => {
@@ -147,22 +149,29 @@ export default function QRCheckerApp() {
 
   return (
     <div style={containerStyle}>
-      <div style={readerContainerStyle}>
-        <div id="qr-reader-container" style={{ width: "100%" }}></div>
-      </div>
-
-      { showResult && (
-        <>
+      {!showResult ? (
+        <div style={readerContainerStyle}>
+          <div id="qr-reader-container" style={{ width: "100%", height: "100%" }}></div>
+        </div>
+      ) : (
+        <div style={{ textAlign: 'center' }}>
           <div style={resultContainerStyle(isAllowed)}>
             {isAllowed ? (
               <CheckCircle size={150} color="#10b981" />
             ) : (
               <XCircle size={150} color="#ef4444" />
             )}
-
           </div>
-          <Camera size={34} color="#3b82f6" style={{ cursor: 'pointer' }} onClick={resetScanner} />
-        </>
+          <Camera 
+            size={34} 
+            color="#3b82f6" 
+            style={{ 
+              cursor: 'pointer',
+              marginTop: '1rem'
+            }} 
+            onClick={resetScanner} 
+          />
+        </div>
       )}
     </div>
   );
