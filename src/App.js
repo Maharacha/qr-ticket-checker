@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { CheckCircle, XCircle, Camera } from "lucide-react";
+import { CheckCircle, XCircle, Camera, Play } from "lucide-react";
 import { Html5Qrcode } from "html5-qrcode";
 
 const allowedQRCodes = {
@@ -9,85 +9,82 @@ const allowedQRCodes = {
 };
 
 let successSound, errorSound;
+let soundsInitialized = false;
 
-if (typeof window !== 'undefined') {
-  successSound = new Audio("https://www.soundjay.com/buttons/sounds/button-3.mp3");
-  errorSound = new Audio("https://www.soundjay.com/buttons/sounds/button-10.mp3");
-}
+const initSounds = () => {
+  if (typeof window !== 'undefined' && !soundsInitialized) {
+    successSound = new Audio("https://www.soundjay.com/buttons/sounds/button-3.mp3");
+    errorSound = new Audio("https://www.soundjay.com/buttons/sounds/button-10.mp3");
+    soundsInitialized = true;
+  }
+  return { successSound, errorSound };
+};
 
 export default function QRCheckerApp() {
-  const [scannedCode, setScannedCode] = useState(null);
+  const html5QrCodeRef =  useRef(null);
   const [isAllowed, setIsAllowed] = useState(null);
   const [showResult, setShowResult] = useState(false);
-  const html5QrCodeRef = useRef(null);
-  const hasPlayedSoundRef = useRef(false);
-  const scanHandledRef = useRef(false);
+  const [isInitialized, setIsInitialized] = useState(false);
 
   const handleScanResult = async (decodedText) => {
-    if (scanHandledRef.current) return;
-    scanHandledRef.current = true;
     console.log("Scanned QR Code:", decodedText);
     const allowed = allowedQRCodes[decodedText] || false;
-    setScannedCode(decodedText);
     setIsAllowed(allowed);
     setShowResult(true);
     await stopScanner(); // Stop the scanner when showing the result
-    if (!hasPlayedSoundRef.current) {
-      const sound = allowed ? successSound : errorSound;
-      if (sound && sound.play) {
-        sound.play().catch((err) => console.warn("Sound playback interrupted:", err));
-      }
-  
-      hasPlayedSoundRef.current = true;
+    const { successSound: ss, errorSound: es } = initSounds();
+    const sound = allowed ? ss : es;
+    if (sound && sound.play) {
+      sound.play().catch((err) => console.warn("Sound playback interrupted:", err));
     }
   };
 
   const startScanner = async () => {
     const scanner = html5QrCodeRef.current;
-    if (scanner && !scanner._isScanning) {
-      try {
-        await scanner.start(
-          { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 400, height: 400 } },
-          (decodedText) => handleScanResult(decodedText),
-          (errorMessage) => console.warn("QR Code no match:", errorMessage)
-        );
-      } catch (err) {
-        console.error("QR Code Scanner start error:", err);
-      }
+    try {
+      await scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 400, height: 400 } },
+        (decodedText) => handleScanResult(decodedText),
+        (errorMessage) => console.warn("QR Code no match:", errorMessage)
+      );
+    } catch (err) {
+      console.error("QR Code Scanner start error:", err);
     }
   };
 
   const stopScanner = async () => {
     const scanner = html5QrCodeRef.current;
-    if (scanner && scanner._isScanning) {
-      try {
-        await scanner.stop();
-      } catch (err) {
-        console.error("Stop failed:", err);
-      }
+    try {
+      await scanner.stop();
+    } catch (err) {
+      console.error("Stop failed:", err);
     }
   };
 
   const resetScanner = async () => {
-    scanHandledRef.current = false;
-    hasPlayedSoundRef.current = false;
     setShowResult(false);
-    setScannedCode(null);
     setIsAllowed(null);
     startScanner(); // Start the scanner again when clicking the camera button
   };
 
   useEffect(() => {
-    const containerId = "qr-reader-container";
-    const html5QrCode = new Html5Qrcode(containerId);
-    html5QrCodeRef.current = html5QrCode;
-    startScanner();
+    if (isInitialized) {
+      const containerId = "qr-reader-container";
+      const html5QrCode = new Html5Qrcode(containerId);
+      html5QrCodeRef.current = html5QrCode;
+      startScanner();
 
-    return () => {
-      stopScanner();
-    };
-  }, []);
+      return () => {
+        stopScanner();
+      };
+    }
+  }, [isInitialized]);
+
+  const handleInitialize = () => {
+    initSounds();
+    setIsInitialized(true);
+  };
 
   const containerStyle = {
     display: 'flex',
@@ -108,7 +105,7 @@ export default function QRCheckerApp() {
     overflow: 'hidden',
     boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
     backgroundColor: 'transparent',
-    display: showResult ? 'none' : 'block'
+    display: 'block'
   };
 
   const resultContainerStyle = (allowed) => ({
@@ -123,13 +120,38 @@ export default function QRCheckerApp() {
     marginBottom: '1rem'
   });
 
+  if (!isInitialized) {
+    return (
+      <div style={containerStyle}>
+        <button 
+          onClick={handleInitialize}
+          style={{
+            padding: '1rem 2rem',
+            fontSize: '1.2rem',
+            backgroundColor: '#3b82f6',
+            color: 'white',
+            border: 'none',
+            borderRadius: '8px',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem'
+          }}
+        >
+          <Play size={20} />
+          Start Scanner
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div style={containerStyle}>
       <div style={readerContainerStyle}>
         <div id="qr-reader-container" style={{ width: "100%" }}></div>
       </div>
 
-      {showResult && isAllowed !== null && (
+      { showResult && (
         <>
           <div style={resultContainerStyle(isAllowed)}>
             {isAllowed ? (
