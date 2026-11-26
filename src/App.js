@@ -13,8 +13,8 @@ let soundsInitialized = false;
 
 const initSounds = () => {
   if (typeof window !== 'undefined' && !soundsInitialized) {
-    successSound = new Audio("https://www.soundjay.com/buttons/sounds/button-3.mp3");
-    errorSound = new Audio("https://www.soundjay.com/buttons/sounds/button-10.mp3");
+    successSound = new Audio(`${process.env.PUBLIC_URL}/sounds/success.wav`);
+    errorSound = new Audio(`${process.env.PUBLIC_URL}/sounds/error.wav`);
     soundsInitialized = true;
   }
   return { successSound, errorSound };
