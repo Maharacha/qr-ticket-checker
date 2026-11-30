@@ -36,3 +36,68 @@
     transform: rotate(360deg);
   }
 }
+
+.scanner-settings {
+  position: fixed;
+  z-index: 2;
+  top: 1rem;
+  right: 1rem;
+}
+
+.scanner-settings-button,
+.back-to-camera {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.scanner-settings-button {
+  display: grid;
+  margin-left: auto;
+  background: white;
+  color: #1f2937;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.scanner-settings-panel {
+  display: grid;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  width: min(15rem, calc(100vw - 2rem));
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: white;
+  color: #1f2937;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.scanner-settings-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.scanner-settings-delay {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.5rem;
+}
+
+.scanner-settings-delay input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+}
+
+.back-to-camera {
+  margin-top: 1rem;
+  background: transparent;
+  color: #3b82f6;
+}
