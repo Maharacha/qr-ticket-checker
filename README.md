@@ -55,7 +55,12 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/a
 
 ### Making a Progressive Web App
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+The production build includes a service worker that caches the app, QR scanner, and result sounds. Serve the app at `/qr/` over HTTPS for Android.
+
+1. Open `/qr/` in Chrome on Android while the server is reachable. Install it from Chrome's menu and open it from its home-screen icon while still online. Tap **Start Scanner** and grant camera permission.
+2. To verify offline setup, close the app, turn on airplane mode, and reopen it from the icon. Scan a valid and an invalid ticket to check both results and sounds.
+
+Offline scans use the ticket list from the cached app version. To pick up a new version, open the app while online, then close and reopen all open copies so the update can activate.
 
 ### Advanced Configuration
 
