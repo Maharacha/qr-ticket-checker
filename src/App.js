@@ -95,7 +95,13 @@ export default function QRCheckerApp() {
     try {
       await scanner.start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 400, height: 400 } },
+        {
+          fps: 10,
+          qrbox: (width, height) => {
+            const size = Math.min(400, Math.floor(Math.min(width, height) * 0.75));
+            return { width: size, height: size };
+          },
+        },
         handleScanResult,
         (errorMessage) => console.warn("QR Code no match:", errorMessage)
       );
@@ -171,28 +177,6 @@ export default function QRCheckerApp() {
     setIsInitialized(true);
   };
 
-  const containerStyle = {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100vh',
-    width: '100vw',
-    backgroundColor: '#f3f4f6',
-    padding: '1rem'
-  };
-
-  const readerContainerStyle = {
-    width: '100%',
-    height: '100vh',
-    marginBottom: '1.5rem',
-    borderRadius: '8px',
-    overflow: 'hidden',
-    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-    backgroundColor: 'transparent',
-    display: 'block'
-  };
-
   const resultContainerStyle = (allowed) => ({
     display: 'flex',
     flexDirection: 'column',
@@ -205,8 +189,10 @@ export default function QRCheckerApp() {
     marginBottom: '1rem'
   });
 
+  const isScanning = isInitialized && !showResult;
+
   return (
-    <div style={containerStyle}>
+    <div className={isScanning ? "scanner-app scanner-app--scanning" : "scanner-app"}>
       <div className="scanner-settings">
         <button
           type="button"
@@ -263,8 +249,8 @@ export default function QRCheckerApp() {
           Start Scanner
         </button>
       ) : !showResult ? (
-        <div style={readerContainerStyle}>
-          <div id="qr-reader-container" style={{ width: "100%", height: "100%" }}></div>
+        <div className="scanner-preview">
+          <div id="qr-reader-container"></div>
         </div>
       ) : (
         <div style={{ textAlign: 'center' }}>

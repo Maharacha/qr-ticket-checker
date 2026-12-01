@@ -37,6 +37,38 @@
   }
 }
 
+.scanner-app {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1rem;
+  background-color: #f3f4f6;
+}
+
+.scanner-app--scanning {
+  padding-top: 4.25rem;
+}
+
+.scanner-preview {
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: black;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.scanner-preview video {
+  /* The scanner sets an inline pixel width. Let the feed size the overlay. */
+  width: auto !important;
+  max-width: 100%;
+  max-height: calc(100vh - 5.25rem);
+  max-height: calc(100dvh - 5.25rem);
+}
+
 .scanner-settings {
   position: fixed;
   z-index: 2;
